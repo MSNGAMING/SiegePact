@@ -1,0 +1,27 @@
+name: SiegePact
+version: '${1.0.0}'
+main: com.nexusdev.siegepact.SiegePactPlugin
+description: Mutual opt-in raiding and Folia-safe siege claims for Paper, Purpur, and Folia SMPs.
+api-version: '26.3'
+folia-supported: true
+authors:
+  - NexusDev
+
+dependencies:
+  server:
+    floodgate:
+      load: BEFORE
+      required: false
+      join-classpath: true
+    PlaceholderAPI:
+      load: BEFORE
+      required: false
+      join-classpath: true
+
+permissions:
+  siegepact.use:
+    description: Allows claiming chunks and managing personal raid status.
+    default: true
+  siegepact.admin:
+    description: Grants administrative control over claims, raid states, and plugin reloads.
+    default: op

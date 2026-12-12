@@ -1,0 +1,115 @@
+# ==============================================================================
+# SiegePact Configuration
+# Native Paper 26.3 | Paper, Purpur & Folia Compatible
+# Text formatting uses Kyori Adventure MiniMessage syntax exclusively.
+# ==============================================================================
+
+storage:
+  # SQLite database file stored inside plugins/SiegePact/
+  database-file: "siegepact.db"
+  # For SQLite WAL with in-memory ConcurrentHashMap read caches, a pool size of 1
+  # serializes async writes and eliminates SQLITE_BUSY lock contention.
+  pool-size: 1
+  busy-timeout-ms: 5000
+
+claims:
+  # Base chunk cap for Peaceful players (can be raised via siegepact.chunks.<amount>)
+  base-max-chunks: 12
+  # Extra chunks granted while actively opted into RAIDER mode.
+  # Opting back into PEACEFUL preserves existing claims but blocks new claims until below base cap.
+  raider-bonus-chunks: 6
+  # Worlds where claiming is completely disabled (case-insensitive world names)
+  disabled-worlds:
+    - "world_event_arena"
+  visualizer:
+    duration-seconds: 15
+    interval-ticks: 10
+    particle-spacing: 1.0
+
+raid:
+  # Minutes after /raid enable before player switches from PEACEFUL -> RAIDER
+  warmup-minutes: 5
+  # Minimum hours a player must remain RAIDER before /raid disable is permitted
+  min-raider-duration-hours: 24
+  # Duration of a Siege Lock (in minutes), persisted across server restarts
+  siege-duration-minutes: 30
+  # Broadcast a server-wide MiniMessage alert when a player finishes warmup into RAIDER
+  broadcast-raider-opt-in: true
+  # Whether PvP is permitted inside Peaceful claims (false = Peaceful claims are PvP safe zones)
+  allow-pvp-in-peaceful-claims: false
+  # Audit log throttle per attacker/defender pair (seconds) to avoid DB spam during TNT chains
+  audit-log-throttle-seconds: 10
+  offline-raid-protection:
+    enabled: true
+    # Minutes after a peaceful logout before a RAIDER's claims gain offline protection.
+    # Suspended automatically if the player logs out during an active Siege Lock.
+    logout-grace-minutes: 15
+
+protection:
+  # Cooldown in seconds between denial messages sent to the same player
+  denial-message-cooldown-seconds: 2
+  explosions:
+    # Keep false to stop Peaceful players from firing unattributed TNT cannons at Raider bases.
+    allow-unattributed-on-raiders: false
+  prevent-fire-spread-in-peaceful: true
+  prevent-mob-grief-in-peaceful: true
+
+discord:
+  enabled: false
+  webhook-url: ""
+  notify-on-siege-start: true
+  notify-on-raider-enable: true
+  embed-color-siege: 15548997
+  embed-color-raider: 15105570
+
+messages:
+  prefix: "<dark_gray>[<gradient:#ff4b2b:#ff9068><bold>SiegePact</bold></gradient><dark_gray>] <reset>"
+
+  # Claims
+  claim-success: "<prefix><green>Claimed chunk <white>(<chunk_x>, <chunk_z>)</white> in <white><world></white>. <gray>(<used>/<max>)</gray>"
+  claim-already-owned: "<prefix><red>This chunk is already claimed by <white><owner></white>."
+  claim-world-disabled: "<prefix><red>Chunk claiming is disabled in <white><world></white>."
+  claim-limit-reached: "<prefix><red>Claim limit reached <gray>(<used>/<max>)</gray>. Opt into <red>Raider</red> mode for <gold>+<bonus></gold> bonus chunks or unclaim existing territory."
+  unclaim-success: "<prefix><yellow>Unclaimed chunk <white>(<chunk_x>, <chunk_z>)</white>. <gray>(<used>/<max>)</gray>"
+  unclaim-not-claimed: "<prefix><red>This chunk is not claimed."
+  unclaim-not-owner: "<prefix><red>Only the claim owner can unclaim this chunk."
+  unclaim-all-success: "<prefix><yellow>Unclaimed all <white><count></white> of your chunks."
+  unclaim-all-none: "<prefix><gray>You have no claimed chunks to release."
+  trust-success: "<prefix><green>Trusted <white><target></white> as <aqua><role></aqua> in chunk <white>(<chunk_x>, <chunk_z>)</white>."
+  trust-self: "<prefix><red>You already own this claim."
+  trust-no-permission: "<prefix><red>You must be the owner or a Manager of this claim to manage trust."
+  untrust-success: "<prefix><yellow>Removed <white><target></white> from chunk <white>(<chunk_x>, <chunk_z>)</white>."
+  untrust-not-trusted: "<prefix><gray><white><target></white> is not trusted in this chunk."
+  visualize-started: "<prefix><aqua>Showing claim borders for <white><seconds>s</white>. <green>■ Yours</green> <blue>■ Peaceful</blue> <red>■ Raider</red> <dark_red>■ Siege</dark_red>"
+
+  # Raid States & Siege Lock
+  raid-already-raider: "<prefix><red>You are already in <bold>RAIDER</bold> mode."
+  raid-already-warming: "<prefix><yellow>Raider opt-in warmup already in progress: <white><remaining></white> remaining."
+  raid-warmup-started: "<prefix><gold>Raider opt-in initiated! You will enter <red><bold>RAIDER</bold></red> mode in <white><remaining></white>. Run <gray>/raid disable</gray> to cancel before warmup completes."
+  raid-warmup-cancelled: "<prefix><green>Raider warmup cancelled. You remain in <aqua><bold>PEACEFUL</bold></aqua> mode."
+  raid-enabled-self: "<prefix><red><bold>RAIDER MODE ACTIVE!</bold></red> <gray>You can now raid other Raiders, and your claims are raidable. Bonus claim cap unlocked.</gray>"
+  raid-enabled-broadcast: "<prefix><white><player></white> has sworn the <red><bold>Siege Pact</bold></red> and entered <red>RAIDER</red> mode!"
+  raid-already-peaceful: "<prefix><aqua>You are already in <bold>PEACEFUL</bold> mode."
+  raid-disable-blocked-siege: "<prefix><red>Cannot opt out during an active <dark_red><bold>SIEGE LOCK</bold></dark_red>! Time remaining: <white><remaining></white>."
+  raid-disable-blocked-cooldown: "<prefix><red>You must remain in RAIDER mode for another <white><remaining></white> before opting out."
+  raid-disabled-self: "<prefix><aqua><bold>PEACEFUL MODE ACTIVE.</bold></aqua> <gray>Your territory is now protected. Excess claims above base cap remain intact until unclaimed.</gray>"
+  siege-expired: "<prefix><green>Your <bold>Siege Lock</bold> has expired."
+
+  # Siege Alerts & ActionBar
+  siege-alert-title: "<dark_red><bold>UNDER SIEGE!</bold></dark_red>"
+  siege-alert-subtitle: "<red><attacker></red> <gray>breached your territory at</gray> <white><chunk_x>, <chunk_z></white>"
+  siege-alert-chat: "<prefix><dark_red><bold>SIEGE LOCK ACTIVATED!</bold></dark_red> <red><attacker></red> initiated a raid on your claim <white>(<chunk_x>, <chunk_z> in <world>)</white>. Siege Lock active for <white><remaining></white>."
+  siege-attacker-chat: "<prefix><gold><bold>SIEGE LOCK ACTIVATED!</bold></gold> You are raiding <white><defender></white>. You cannot opt out for <white><remaining></white>."
+  actionbar-warmup: "<gold>⚔ Raider Warmup: <white><remaining></white>"
+  actionbar-siege: "<dark_red><bold>⚔ SIEGE LOCK ACTIVE:</bold></dark_red> <red><remaining></red>"
+
+  # Protection Denials
+  deny-peaceful-claim: "<prefix><aqua>Protected Territory:</aqua> <gray>This claim belongs to a Peaceful player (<white><owner></white>).</gray>"
+  deny-peaceful-actor: "<prefix><red>Mutual Consent Required:</red> <gray>Peaceful players cannot raid Raider territory. Use <white>/raid enable</white> to opt in.</gray>"
+  deny-offline-protected: "<prefix><yellow>Offline Protection Active:</yellow> <gray><white><owner></white> logged out peacefully and their territory is currently shielded.</gray>"
+
+  # Admin
+  admin-reloaded: "<prefix><green>SiegePact configuration reloaded."
+  admin-force-peaceful: "<prefix><green>Forced <white><target></white> into PEACEFUL mode and cleared Siege Lock."
+  admin-clear-cooldown: "<prefix><green>Cleared Raider cooldown and Siege Lock for <white><target></white>."
+  admin-unclaimed: "<prefix><yellow>Forcefully unclaimed chunk <white>(<chunk_x>, <chunk_z>)</white>."
